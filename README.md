@@ -19,7 +19,8 @@ IPv4 and IPv6 can be enabled individually via checkbox (`enable_ipv4` / `enable_
   knows its private IPv4, so IPv4 is necessarily determined via an external service
   (`ipv4_external_url`, default `api.ipify.org`).
 - **Minimal API traffic.** The last written address is remembered per protocol in
-  `/data/last_ipv6.txt` and `/data/last_ipv4.txt`; INWX is contacted only on a **change**.
+  `/data/last_ipv6.txt` and `/data/last_ipv4.txt`; INWX is contacted on a **change** (plus
+  once on each start, so config changes such as a new record name are applied).
 - **No custom integration.** An HA integration is only worthwhile if you need the IP as a
   sensor/trigger in HA - for a pure background sync that is overkill.
 

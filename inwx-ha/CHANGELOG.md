@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.1.1
+- Reconcile on every (re)start: cached addresses are cleared at startup, so a changed
+  `record`/`domain` takes effect even when the IP itself is unchanged.
+
 ## 1.1.0
 - IPv4 support (A record) in addition to IPv6 (AAAA); selectable via `enable_ipv4`/`enable_ipv6`.
 - IPv4 is determined via an external echo service (`ipv4_external_url`, default api.ipify.org)

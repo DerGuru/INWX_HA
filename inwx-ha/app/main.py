@@ -45,6 +45,14 @@ def _write_state(path: Path, value: str) -> None:
         log.warning("Could not write state file (%s): %s", path, err)
 
 
+def _clear_state(cfg: Config) -> None:
+    for family in ("ipv6", "ipv4"):
+        try:
+            cfg.state_path(family).unlink()
+        except OSError:
+            pass
+
+
 def _detect_address(cfg: Config, family: str):
     if family == "ipv6":
         return ipv6.detect(
@@ -69,8 +77,7 @@ def process_family(cfg: Config, family: str) -> bool:
         log.debug("%s unchanged (%s) - no API call.", record_type, address)
         return True
 
-    log.info("%s change detected -> %s. Updating %s %s ...",
-             family.upper(), address, record_type, cfg.fqdn)
+    log.info("Syncing %s %s -> %s ...", record_type, cfg.fqdn, address)
     try:
         result = sync_record(
             record_type=record_type,
@@ -124,6 +131,10 @@ def main() -> int:
     families = ", ".join(f for f, on in (("IPv6", cfg.enable_ipv6), ("IPv4", cfg.enable_ipv4)) if on)
     log.info("INWX DDNS started. Record=%s Families=[%s] Interval=%ss OTE=%s",
              cfg.fqdn, families, cfg.interval, cfg.use_ote)
+
+    # Drop cached addresses on start, so a (re)start always re-syncs and picks up
+    # config changes (e.g. a new record name) even when the IP itself is unchanged.
+    _clear_state(cfg)
 
     if cfg.interval <= 0:
         return 0 if run_once(cfg) else 1
