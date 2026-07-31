@@ -1,5 +1,5 @@
 name: INWX DDNS (IPv4/IPv6)
-version: "1.1.1"
+version: "1.1.2"
 slug: inwx_ipv6_ddns
 description: Writes the connection's public IPv4 (A) and/or global IPv6 (AAAA) as a DNS record to INWX.
 url: https://github.com/inwx/python-client
@@ -39,8 +39,8 @@ schema:
   record: str
   enable_ipv6: bool
   enable_ipv4: bool
-  record_ttl: int(60,86400)
-  interval_seconds: int(30,86400)
+  record_ttl: int(300,86400)
+  interval_seconds: int(100,86400)
   interface: str?
   exclude_temporary: bool
   create_if_missing: bool

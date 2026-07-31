@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.1.2
+- Record TTL is minimum 300 seconds (5 minutes) now, as INWX does not allow lower values. The add-on will refuse to start with a lower value.
+
 ## 1.1.1
 - Reconcile on every (re)start: cached addresses are cleared at startup, so a changed
   `record`/`domain` takes effect even when the IP itself is unchanged.
