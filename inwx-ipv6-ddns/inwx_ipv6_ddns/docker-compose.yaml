@@ -1,0 +1,14 @@
+services:
+  inwx-ipv6-ddns:
+    build:
+      context: .
+      args:
+        BUILD_FROM: python:3.12-alpine
+    image: inwx-ipv6-ddns:local
+    container_name: inwx-ipv6-ddns
+    # host networking is required so the container sees the host's real global IPv6 addresses.
+    network_mode: host
+    restart: unless-stopped
+    env_file: .env
+    volumes:
+      - ./state:/data

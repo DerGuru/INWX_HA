@@ -1,0 +1,51 @@
+name: INWX DDNS (IPv4/IPv6)
+version: "1.1.0"
+slug: inwx_ipv6_ddns
+description: Writes the connection's public IPv4 (A) and/or global IPv6 (AAAA) as a DNS record to INWX.
+url: https://github.com/inwx/python-client
+arch:
+  - aarch64
+  - amd64
+  - armv7
+  - armhf
+  - i386
+startup: application
+boot: auto
+init: false
+host_network: true
+options:
+  inwx_username: ""
+  inwx_password: ""
+  inwx_shared_secret: ""
+  domain: "example.com"
+  record: "ha.example.com"
+  enable_ipv6: true
+  enable_ipv4: false
+  record_ttl: 300
+  interval_seconds: 300
+  interface: ""
+  exclude_temporary: true
+  create_if_missing: true
+  use_ote: false
+  address_filter: ""
+  ipv6_external_url: ""
+  ipv4_external_url: "https://api.ipify.org"
+  log_level: info
+schema:
+  inwx_username: str
+  inwx_password: password
+  inwx_shared_secret: password?
+  domain: str
+  record: str
+  enable_ipv6: bool
+  enable_ipv4: bool
+  record_ttl: int(60,86400)
+  interval_seconds: int(30,86400)
+  interface: str?
+  exclude_temporary: bool
+  create_if_missing: bool
+  use_ote: bool
+  address_filter: str?
+  ipv6_external_url: str?
+  ipv4_external_url: str?
+  log_level: list(trace|debug|info|notice|warning|error|fatal)
