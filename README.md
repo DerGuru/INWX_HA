@@ -33,22 +33,31 @@ IPv4 and IPv6 can be enabled individually via checkbox (`enable_ipv4` / `enable_
 4. **Global IPv6 on the HA host:** The host must obtain a global IPv6 via SLAAC, with
    **privacy extensions off** (stable interface identifier). 
 
-## Install as a Home Assistant add-on (HA OS / Supervised)
+## Install via add-on repository (recommended)
 
-1. Copy the `inwx-ipv6-ddns/` folder into the **`/addons/`** directory of your HA
+1. In HA go to **Settings → Add-ons** (labeled **Apps** on newer builds such as HA Green).
+2. Open the **Add-on Store** (**Install App**), then the **⋮** menu (top right, three dots stacked) → **Repositories**.
+3. Paste the URL `https://github.com/DerGuru/inwx_ha`, click **Add**, then close the dialog.
+4. The repository now appears **further down in the store overview** as its own section — scroll to it.
+5. Open the **INWX DDNS (IPv4/IPv6)** add-on → **Install** (the first start builds the image).
+6. Fill in the **Configuration** tab → **Save** → **Start**, then check the **Log** tab.
+
+## Install as a local add-on
+
+1. Copy the `inwx-ha/` folder into the **`/addons/`** directory of your HA
    installation (via the Samba/SSH add-on or file access).
 2. In HA: **Settings → Add-ons → Add-on Store → ⋮ → Check for updates** (reload).
-   The local add-on **"INWX DDNS (IPv4/IPv6)"** appears under *Local add-ons*.
+   The add-on **"INWX DDNS (IPv4/IPv6)"** appears under *Local add-ons*.
 3. Open the add-on → **Install**.
 4. Fill in the **Configuration** tab (see table) and save.
 5. **Start**. Check the logs on the **Log** tab.
 
-The add-on runs with `host_network` so it can see the host's global IPv6 addresses.
+Both add-on methods run with `host_network` so the container can see the host's global IPv6 addresses.
 
 ## Install as a standalone container (HA Container/Core or any Docker host, Linux)
 
 ```bash
-cd inwx-ipv6-ddns
+cd inwx-ha
 cp .env.example .env
 # fill in .env with credentials, domain and record
 docker compose up -d --build
@@ -81,6 +90,10 @@ docker compose logs -f
 | `ipv6_external_url` / `INWX_IPV6_EXTERNAL_URL` | Optional external IPv6 fallback (IPv6-only domain) | empty |
 | `ipv4_external_url` / `INWX_IPV4_EXTERNAL_URL` | Service to determine the public IPv4 (IPv4-only domain) | `https://api.ipify.org` |
 | `log_level` / `INWX_LOG_LEVEL` | `trace`…`fatal` | `info` |
+
+> **About `record`:** enter just the host label (`homeassistant`) **or** the full FQDN
+> (`homeassistant.example.com`) — the `domain` is appended automatically when it is missing.
+> Use `@` (or the domain itself) for the zone apex (`example.com`).
 
 ### Tips
 
