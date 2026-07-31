@@ -6,9 +6,6 @@ dynamic IPv4** (e.g. Telekom/Congstar dual-stack): when the delegated IPv6 prefi
 IPv4 changes, the respective record is updated so Home Assistant stays reachable via DNS.
 IPv4 and IPv6 can be enabled individually via checkbox (`enable_ipv4` / `enable_ipv6`).
 
-Matches the scenario from `../TargetUnifi.md`: *"HA directly via IPv6 would need its own
-DDNS on HA (AAAA of the HA global IPv6; suffix stable, privacy extensions off)."*
-
 ## Architecture & design decisions
 
 - **Add-on _and_ standalone in one.** The core is a plain Python program (`app/`) that runs
@@ -34,14 +31,7 @@ DDNS on HA (AAAA of the HA global IPv6; suffix stable, privacy extensions off)."
 3. **2FA (optional):** If enabled for the account, the **Base32 shared secret**
    (the string behind the QR code) is required (`inwx_shared_secret`).
 4. **Global IPv6 on the HA host:** The host must obtain a global IPv6 via SLAAC, with
-   **privacy extensions off** (stable interface identifier). In the UniFi target
-   architecture HA sits in the IoT VLAN with its own /64 from the delegated prefix.
-
-> **Reachability != DNS.** This service only writes the DNS record. For HA to be reachable
-> from outside via IPv6 you additionally need - as described in `../TargetUnifi.md` - to open
-> the **firewall on the FRITZ!Box _and_ the UCG** for the HA host and to expose HA only via
-> **HTTPS + 2FA** (an open port 8123 gets scanned by bots). Alternatively, do not expose HA
-> at all and use WireGuard for access.
+   **privacy extensions off** (stable interface identifier). 
 
 ## Install as a Home Assistant add-on (HA OS / Supervised)
 
@@ -124,20 +114,22 @@ itself.
 ## Project structure
 
 ```
-inwx-ipv6-ddns/
-├── app/
-│   ├── config.py       # configuration (options.json + ENV)
-│   ├── ipv6.py         # determine the host's global IPv6 (local)
-│   ├── ipv4.py         # determine the public IPv4 (external service)
-│   ├── inwx_ddns.py    # INWX DomRobot wrapper (create/update A/AAAA)
-│   └── main.py         # loop / single run
-├── config.yaml         # HA add-on manifest
-├── Dockerfile
-├── docker-compose.yaml # standalone
-├── .env.example
-├── requirements.txt
-├── CHANGELOG.md
-└── README.md
+inwx-ipv6-ddns/              # repo root = Home Assistant add-on repository
+├── repository.yaml
+├── README.md                # this file
+└── inwx_ipv6_ddns/          # the add-on
+    ├── app/
+    │   ├── config.py        # configuration (options.json + ENV)
+    │   ├── ipv6.py          # host's global IPv6 (local)
+    │   ├── ipv4.py          # public IPv4 (external service)
+    │   ├── inwx_ddns.py     # INWX DomRobot wrapper (A/AAAA)
+    │   └── main.py          # loop / single run
+    ├── config.yaml          # HA add-on manifest
+    ├── Dockerfile
+    ├── docker-compose.yaml  # standalone
+    ├── .env.example
+    ├── requirements.txt
+    └── CHANGELOG.md
 ```
 
 Based on the official [INWX DomRobot Python client](https://github.com/inwx/python-client)

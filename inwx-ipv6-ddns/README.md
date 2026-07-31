@@ -114,20 +114,22 @@ itself.
 ## Project structure
 
 ```
-inwx-ipv6-ddns/
-├── app/
-│   ├── config.py       # configuration (options.json + ENV)
-│   ├── ipv6.py         # determine the host's global IPv6 (local)
-│   ├── ipv4.py         # determine the public IPv4 (external service)
-│   ├── inwx_ddns.py    # INWX DomRobot wrapper (create/update A/AAAA)
-│   └── main.py         # loop / single run
-├── config.yaml         # HA add-on manifest
-├── Dockerfile
-├── docker-compose.yaml # standalone
-├── .env.example
-├── requirements.txt
-├── CHANGELOG.md
-└── README.md
+inwx-ipv6-ddns/              # repo root = Home Assistant add-on repository
+├── repository.yaml
+├── README.md                # this file
+└── inwx_ipv6_ddns/          # the add-on
+    ├── app/
+    │   ├── config.py        # configuration (options.json + ENV)
+    │   ├── ipv6.py          # host's global IPv6 (local)
+    │   ├── ipv4.py          # public IPv4 (external service)
+    │   ├── inwx_ddns.py     # INWX DomRobot wrapper (A/AAAA)
+    │   └── main.py          # loop / single run
+    ├── config.yaml          # HA add-on manifest
+    ├── Dockerfile
+    ├── docker-compose.yaml  # standalone
+    ├── .env.example
+    ├── requirements.txt
+    └── CHANGELOG.md
 ```
 
 Based on the official [INWX DomRobot Python client](https://github.com/inwx/python-client)
