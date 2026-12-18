@@ -36,9 +36,13 @@ IPv4 and IPv6 can be enabled individually via checkbox (`enable_ipv4` / `enable_
 
 ## Install via add-on repository (recommended)
 
-1. In HA go to **Settings → Add-ons** (labeled **Apps** on newer builds such as HA Green).
-2. Open the **Add-on Store** (**Install App**), then the **⋮** menu (top right, three dots stacked) → **Repositories**.
-3. Paste the URL `https://github.com/DerGuru/inwx_ha`, click **Add**, then close the dialog.
+[![Open your Home Assistant instance and show the add add-on repository dialog with this repository URL pre-filled.](https://my.home-assistant.io/badges/supervisor_add_addon_repository.svg)](https://my.home-assistant.io/redirect/supervisor_add_addon_repository/?repository_url=https%3A%2F%2Fgithub.com%2FDerGuru%2FINWX_HA)
+
+The button above does steps 1–3 for you. Manually:
+
+1. In HA go to **Settings → Apps** (labeled **Add-ons** on older versions).
+2. Open the **App Store** (**Install App**), then the **⋮** menu (top right, three dots stacked) → **Repositories**.
+3. Paste the URL `https://github.com/DerGuru/INWX_HA`, click **Add**, then close the dialog.
 4. The repository now appears **further down in the store overview** as its own section — scroll to it.
 5. Open the **INWX DDNS (IPv4/IPv6)** add-on → **Install** (the first start builds the image).
 6. Fill in the **Configuration** tab → **Save** → **Start**, then check the **Log** tab.
@@ -47,7 +51,7 @@ IPv4 and IPv6 can be enabled individually via checkbox (`enable_ipv4` / `enable_
 
 1. Copy the `inwx-ha/` folder into the **`/addons/`** directory of your HA
    installation (via the Samba/SSH add-on or file access).
-2. In HA: **Settings → Add-ons → Add-on Store → ⋮ → Check for updates** (reload).
+2. In HA: **Settings → Apps → App Store → ⋮ → Check for updates** (reload).
    The add-on **"INWX DDNS (IPv4/IPv6)"** appears under *Local add-ons*.
 3. Open the add-on → **Install**.
 4. Fill in the **Configuration** tab (see table) and save.
@@ -128,10 +132,10 @@ itself.
 ## Project structure
 
 ```
-inwx-ipv6-ddns/              # repo root = Home Assistant add-on repository
+INWX_HA/                     # repo root = Home Assistant add-on repository
 ├── repository.yaml
-├── README.md                # this file
-└── inwx_ipv6_ddns/          # the add-on
+├── README.md                # repository overview
+└── inwx-ha/                 # the add-on (slug: inwx_ipv6_ddns)
     ├── app/
     │   ├── config.py        # configuration (options.json + ENV)
     │   ├── ipv6.py          # host's global IPv6 (local)
@@ -143,6 +147,7 @@ inwx-ipv6-ddns/              # repo root = Home Assistant add-on repository
     ├── docker-compose.yaml  # standalone
     ├── .env.example
     ├── requirements.txt
+    ├── README.md            # shown in the app store (same content)
     └── CHANGELOG.md
 ```
 
