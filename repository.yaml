@@ -1,5 +1,5 @@
 # Home Assistant add-on repository descriptor.
 # Change "url" to your actual GitHub repository URL after creating the repo.
 name: INWX DDNS Add-ons
-url: https://github.com/DerGuru/INWX_HA/inwx-ha
+url: https://github.com/DerGuru/INWX_HA
 maintainer: Andreas Jakof
