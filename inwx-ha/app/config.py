@@ -13,6 +13,10 @@ from pathlib import Path
 
 OPTIONS_PATH = Path("/data/options.json")
 
+# INWX does not accept record TTLs below 300 s; matches the add-on schema int(300,86400).
+MIN_TTL = 300
+MAX_TTL = 86400
+
 
 def _load_options_file() -> dict:
     if OPTIONS_PATH.is_file():
@@ -102,6 +106,9 @@ class Config:
             errors.append("domain is missing")
         if not self.record:
             errors.append("record is missing")
+        if not MIN_TTL <= self.ttl <= MAX_TTL:
+            errors.append(f"record_ttl must be between {MIN_TTL} and {MAX_TTL} seconds "
+                          f"(INWX minimum is {MIN_TTL}), got {self.ttl}")
         if not self.enable_ipv4 and not self.enable_ipv6:
             errors.append("enable at least one protocol family (enable_ipv4/enable_ipv6)")
         return errors

@@ -9,7 +9,7 @@ from pathlib import Path
 
 from . import ipv4, ipv6
 from .config import Config
-from .inwx_ddns import InwxError, sync_record
+from .inwx_ddns import InwxError, InwxSession
 
 _RECORD_TYPE = {"ipv6": "AAAA", "ipv4": "A"}
 
@@ -64,51 +64,61 @@ def _detect_address(cfg: Config, family: str):
     return ipv4.detect(external_url=cfg.ipv4_external_url)
 
 
-def process_family(cfg: Config, family: str) -> bool:
-    record_type = _RECORD_TYPE[family]
-    address = _detect_address(cfg, family)
-    if not address:
-        log.warning("No %s address determined - skipping %s.",
-                    family.upper(), record_type)
-        return False
+def _pending_updates(cfg: Config) -> tuple[list[tuple[str, str, Path]], bool]:
+    """Detect the current addresses and return those that differ from the cached state."""
+    pending: list[tuple[str, str, Path]] = []
+    ok = True
+    for family in ("ipv6", "ipv4"):
+        enabled = cfg.enable_ipv6 if family == "ipv6" else cfg.enable_ipv4
+        if not enabled:
+            continue
+        record_type = _RECORD_TYPE[family]
+        address = _detect_address(cfg, family)
+        if not address:
+            log.warning("No %s address determined - skipping %s.",
+                        family.upper(), record_type)
+            ok = False
+            continue
+        state_path = cfg.state_path(family)
+        if address == _read_state(state_path):
+            log.debug("%s unchanged (%s) - no API call.", record_type, address)
+            continue
+        pending.append((record_type, address, state_path))
+    return pending, ok
 
-    state_path = cfg.state_path(family)
-    if address == _read_state(state_path):
-        log.debug("%s unchanged (%s) - no API call.", record_type, address)
-        return True
 
-    log.info("Syncing %s %s -> %s ...", record_type, cfg.fqdn, address)
+def run_once(cfg: Config) -> bool:
+    pending, ok = _pending_updates(cfg)
+    if not pending:
+        return ok
+
+    # One login for all records of this run (A and AAAA share the session).
     try:
-        result = sync_record(
-            record_type=record_type,
-            username=cfg.username,
-            password=cfg.password,
-            shared_secret=cfg.shared_secret,
-            domain=cfg.domain,
-            name=cfg.fqdn,
-            content=address,
-            ttl=cfg.ttl,
-            create_if_missing=cfg.create_if_missing,
-            use_ote=cfg.use_ote,
-        )
+        with InwxSession(username=cfg.username, password=cfg.password,
+                         shared_secret=cfg.shared_secret, use_ote=cfg.use_ote) as session:
+            for record_type, address, state_path in pending:
+                log.info("Syncing %s %s -> %s ...", record_type, cfg.fqdn, address)
+                try:
+                    result = session.sync_record(
+                        record_type=record_type,
+                        domain=cfg.domain,
+                        name=cfg.fqdn,
+                        content=address,
+                        ttl=cfg.ttl,
+                        create_if_missing=cfg.create_if_missing,
+                    )
+                except InwxError as err:
+                    log.error("%s", err)
+                    ok = False
+                    continue
+                log.info("%s %s: %s (%s).", record_type, cfg.fqdn, result, address)
+                _write_state(state_path, address)
     except InwxError as err:
         log.error("%s", err)
         return False
     except Exception:  # noqa: BLE001 - loop should continue on network/API errors
-        log.exception("Unexpected error during INWX update (%s)", record_type)
+        log.exception("Unexpected error during INWX update")
         return False
-
-    log.info("%s %s: %s (%s).", record_type, cfg.fqdn, result, address)
-    _write_state(state_path, address)
-    return True
-
-
-def run_once(cfg: Config) -> bool:
-    ok = True
-    for family in ("ipv6", "ipv4"):
-        enabled = cfg.enable_ipv6 if family == "ipv6" else cfg.enable_ipv4
-        if enabled and not process_family(cfg, family):
-            ok = False
     return ok
 
 
